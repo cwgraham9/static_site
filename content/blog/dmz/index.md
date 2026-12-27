@@ -82,7 +82,7 @@ A WAF can block a real visitor by mistake, so start in a log-only mode, review w
 - Akamai App &amp; API Protector
 - Imperva WAF
 - F5 BIG-IP Advanced WAF
-- ModSecurity or Coraza with the OWASP Core Rule Set, which are free and open source
+- ModSecurity or Coraza with the OWASP CRS (Core Rule Set), which are all free and open source
 
 Many companies sell both as one service, which is why the two are often drawn as a single box. For a small site, that is usually the easiest way to start.
 
