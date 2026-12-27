@@ -1,6 +1,6 @@
 # Networking from the Ground Up
 
-Learn how networks work, one layer at a time. This series starts with what happens when two computers talk, moves through switching and routing, and covers the MPLS technology that service providers run. It ends with how a website gets onto the internet.
+Learn how networks work, one layer at a time. This series starts with what happens when two computers talk, moves through switching and routing, and covers the MPLS technology that service providers run. It ends with how a website gets onto the internet, and how to do that safely.
 
 New to networking? Start at part 1 and read in order, since each post builds on the one before it. Already comfortable? Jump in wherever you like.
 
@@ -32,6 +32,7 @@ New to networking? Start at part 1 and read in order, since each post builds on 
 ## Part 5: Going Online
 
 - [12. Putting a Website on the Internet](/blog/website-online)
+- [13. Exposing a Website Safely: Firewall, DMZ and Proxy](/blog/dmz)
 
 ## Following along
 

@@ -56,6 +56,8 @@ Once a port is open, automated scanners will find it, often quickly.
 - Put the server on its own [VLAN](/blog/vlans), so a break-in doesn't reach your other devices
 - Don't treat NAT as your security, because that is the firewall's job
 
+For anything important, add more layers. [Exposing a Website Safely](/blog/dmz) shows how businesses do it with a firewall, a DMZ and a proxy.
+
 ## Do you need to open a port at all?
 
 - **Web hosting or a cloud server** keeps visitors out of your home network entirely, and is the simplest choice for most sites
@@ -81,4 +83,4 @@ The server can have its own public IPv6 address, so there is no port to forward.
 
 **Previous:** [MPLS Layer 3 VPNs](/blog/mpls-l3vpn)
 
-[Back to all posts](/)
+**Next:** [Exposing a Website Safely](/blog/dmz)

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> Exposing a Website Safely: Firewall, DMZ and Proxy </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>Exposing a Website Safely: Firewall, DMZ and Proxy</h1><p><a href="/static_site/">Back to all posts</a></p><p>Port forwarding gets a website online, but it sends strangers straight to a server on your own network. If that server is broken into, the attacker is already inside. Businesses put layers in between, so one failure doesn't expose everything.</p><p>This post builds on <a href="/static_site/blog/website-online">Putting a Website on the Internet</a>.</p><h2>Think of an office building</h2><ul><li>The <b>firewall</b> is the security guard, checking who may go through each door</li><li>The <b>DMZ</b> is the reception area, where visitors are allowed but the offices are not</li><li>The <b>reverse proxy</b> is the receptionist, who takes each request and passes it on</li><li>The <b>internal network</b> is the locked office area, where visitors never go</li></ul><h2>The three zones</h2><p>DMZ stands for demilitarized zone. It is a separate network for anything the internet is allowed to reach.</p><p><img src="/static_site/images/dmz-zones.svg" alt="A firewall connects three zones: the internet, a DMZ holding the reverse proxy, and an internal network holding the web server and database"></img></p><p>The web server and database are <b>not</b> in the DMZ. Only the proxy is. All traffic between zones has to pass through the firewall. Visitors get as far as the proxy (blue arrows), and the proxy then makes its own request to the web server (orange arrows).</p><p>Some companies use two firewalls, one on each side of the DMZ. One firewall with three zones is simpler and very common.</p><h2>What each layer does</h2><p><b>CDN and web application firewall (WAF).</b> Many sites add this service in front of everything. It absorbs floods of traffic, serves cached files from close to the visitor and filters common web attacks.</p><p><b>Firewall.</b> It allows only the connections you list, and blocks everything else. It also remembers approved connections, so replies are let through automatically.</p><p><b>Reverse proxy.</b> Visitors connect to the proxy, never to the web server. It handles HTTPS, can limit how fast one visitor sends requests, and can share the load across several web servers. NGINX, HAProxy, Envoy and Traefik are popular choices.</p><h2>Following a request</h2><p><img src="/static_site/images/dmz-request.svg" alt="A request passes from the visitor through the CDN and WAF, the firewall and the reverse proxy, then through the firewall again to the web server"></img></p><ol><li>The visitor's browser looks up the site in DNS and connects to the CDN</li><li>The CDN and WAF check the request and pass it to your public address</li><li>The firewall allows port 443, but only to the proxy in the DMZ</li><li>The proxy decrypts the request, checks it and opens a <b>new</b> connection toward the web server</li><li>The firewall checks that connection too, and allows it only from the proxy to the web server</li><li>The web server builds the page, asking the database if it needs to, and the reply goes back the same way</li></ol><p>The picture shows the firewall twice because the request passes through it twice, but it can be the same device. The visitor's connection ends before it reaches your internal network. That is the main idea.</p><h2>The firewall rules</h2><p><img src="/static_site/images/dmz-rules.svg" alt="The internet may reach the proxy and the proxy may reach the web server, but the internet can't reach the internal network and the proxy can't reach the database"></img></p><p>Written as a rule list, checked from top to bottom:</p><pre><code>From            To                      Port    Action
+CDN addresses   Proxy  192.168.50.10    443     Allow
+Proxy           Web    192.168.60.20    8080    Allow
+Admin network   Proxy  192.168.50.10    22      Allow
+Any             Any                     Any     Deny and log
+</code></pre><p>The last rule is the important one. It is called <b>default deny</b>: if you didn't list it, it doesn't happen. If you don't use a CDN, the first rule allows any address instead.</p><p>The database sits next to the web server here, so its own host firewall should accept connections only from the web server. Larger networks give databases a separate zone.</p><h2>A simple proxy configuration</h2><p>This NGINX example accepts HTTPS from visitors and passes requests to the web server:</p><pre><code>server {
+    listen 443 ssl;
+    server_name www.example.com;
+    ssl_certificate     /etc/nginx/certs/example.crt;
+    ssl_certificate_key /etc/nginx/certs/example.key;
+    #
+    location / {
+        proxy_pass http://192.168.60.20:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+</code></pre><p>The forwarded headers tell the web server about the original visitor, since it otherwise sees only the proxy. To keep this example short, the inner connection uses plain HTTP. Many organizations encrypt that part as well, and you should if the data is sensitive.</p><h2>What if the proxy is hacked?</h2><p>This is where the design pays off. An attacker who takes over the proxy can:</p><ul><li>See traffic that passes through the proxy, which is serious</li><li>Reach the web server on one port</li></ul><p>They can't connect directly to the database, staff computers or anything else inside. Blocked attempts appear in the firewall log, giving you a chance to notice. The layers don't make a break-in impossible, but they limit the damage.</p><h2>How this looks today</h2><p>The idea is decades old, but the way people build it has changed:</p><ul><li><b>In the cloud,</b> a public subnet with a load balancer plays the part of the DMZ, private subnets hold the servers, and security groups act as the firewall</li><li><b>With an outbound tunnel,</b> a small connector calls out to a provider, so no inbound port is open at all</li><li><b>With zero trust,</b> being on the internal network isn't enough, and every user and service has to prove who they are</li></ul><p>These work well together. Many sites use a CDN, a DMZ or public subnet, and zero trust access for administrators.</p><h2>Checklist</h2><ol><li>Put the proxy in its own DMZ network, using a separate <a href="/static_site/blog/vlans">VLAN</a> and subnet</li><li>Start with default deny, then allow only what the site needs</li><li>Keep web servers and databases out of the DMZ</li><li>If you use a CDN, accept web traffic only from its addresses so nobody can go around it</li><li>Limit outbound traffic from the DMZ as well, since attackers often need it</li><li>Allow admin access only through a VPN or zero trust service, with multi-factor authentication</li><li>Patch every layer, send logs somewhere separate and review them</li></ol><h2>Key takeaways</h2><ul><li>The firewall decides which connections are allowed</li><li>The DMZ keeps public-facing systems away from private ones</li><li>The proxy meets visitors so your web server doesn't have to</li><li>No single layer is enough, and together they contain a failure</li></ul><p><b>Previous:</b> <a href="/static_site/blog/website-online">Putting a Website on the Internet</a></p><p><a href="/static_site/">Back to all posts</a></p></div>
+    </article>
+</body>
+
+</html>
