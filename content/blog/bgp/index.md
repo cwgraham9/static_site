@@ -68,4 +68,4 @@ BGP can also carry much more than internet routes. That flexibility is what make
 
 **Previous:** [OSPF](/blog/ospf)
 
-**Next:** [MPLS](/blog/mpls)
+**Next:** [NAT](/blog/nat)

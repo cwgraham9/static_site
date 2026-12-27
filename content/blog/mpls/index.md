@@ -69,6 +69,6 @@ traceroute mpls ipv4 4.4.4.4/32
 - **The LSP breaks partway:** a core interface is missing `mpls ip`, so the packet continues without a label
 - **Loopback prefixes don't match:** OSPF advertises loopbacks as a /32 by default, so configure them with a /32 mask
 
-**Previous:** [BGP](/blog/bgp)
+**Previous:** [NAT](/blog/nat)
 
 **Next:** [MPLS Layer 3 VPNs](/blog/mpls-l3vpn)

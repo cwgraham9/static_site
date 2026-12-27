@@ -88,4 +88,4 @@ You have gone from a single frame on a cable to a multi-customer provider networ
 
 **Previous:** [MPLS](/blog/mpls)
 
-[Back to all posts](/)
+**Next:** [Putting a Website on the Internet](/blog/website-online)

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> NAT: Sharing One Public Address </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>NAT: Sharing One Public Address</h1><p><a href="/static_site/">Back to all posts</a></p><p>Your laptop probably has an address like <code>192.168.10.20</code>. So do millions of others. That address can't be used on the internet, yet you can still load any website. Network Address Translation (NAT) makes that work.</p><h2>Private inside, public outside</h2><p>Think of an apartment building. The building has one street address that the whole city can use. Inside, each home has its own apartment number, which means nothing without the street address.</p><ul><li>The <b>public IP address</b> is the street address, and it is unique on the internet</li><li>The <b>private IP address</b> is the apartment number, and other buildings can reuse it</li><li>The <b>router</b> is the front desk, passing mail between the two</li></ul><h2>Going out: how you reach a website</h2><p><img src="/static_site/images/nat-outbound.svg" alt="A laptop sends a request through a router, which replaces the private source address with its public address"></img></p><ol><li>Your laptop sends a request from its private address, <code>192.168.10.20</code></li><li>The router replaces that with its public address, <code>203.0.113.10</code>, and writes down the change</li><li>The website replies to the public address</li><li>The router checks its notes and passes the reply to your laptop</li></ol><p>The website only ever sees the public address.</p><h2>Many devices, one address</h2><p>What if a laptop, a phone and a TV are all online at once? The router tells them apart by <b>port number</b>. Each connection gets its own port on the public side.</p><p><img src="/static_site/images/nat-ports.svg" alt="Three devices share one public address, each with a different public port"></img></p><p>This is called <b>port address translation</b> (PAT), or NAT overload. It is what home routers do, and most people simply call it NAT.</p><h2>Three kinds of NAT</h2><ul><li><b>Static NAT</b> permanently pairs one private address with one public address</li><li><b>Dynamic NAT</b> lends out addresses from a pool of public ones</li><li><b>PAT</b> shares one public address among many devices using ports, and is by far the most common</li></ul><h2>Configuration</h2><p>This Cisco IOS example lets everyone on the inside network share the router's public address:</p><pre><code>interface GigabitEthernet0/0
+ description Internet
+ ip nat outside
+!
+interface GigabitEthernet0/1
+ description Inside network
+ ip nat inside
+!
+access-list 1 permit 192.168.10.0 0.0.0.255
+!
+ip nat inside source list 1 interface GigabitEthernet0/0 overload
+</code></pre><p>Use <code>show ip nat translations</code> to see the router's notes. If the list is empty, check that the inside and outside interfaces are the right way round and that the access list matches your network.</p><h2>Carrier-grade NAT</h2><p>Public IPv4 addresses are scarce, so some internet providers run NAT as well. Your router then gets a shared address, often in <code>100.64.0.0/10</code>, and your traffic is translated twice. Browsing works as usual, but hosting something at home gets harder.</p><h2>What about IPv6?</h2><p>IPv6 has enough addresses for every device to have a public one, so it normally doesn't need NAT. A firewall still decides what is allowed in.</p><h2>NAT is not a firewall</h2><p>NAT does stop most unexpected inbound traffic, because the router has no note telling it where to send it. That is a side effect, not a security policy, so use a firewall as well.</p><p>It also means that nobody outside can reach a server on your network until you allow it. <a href="/static_site/blog/website-online">Putting a Website on the Internet</a> shows how to do that.</p><h2>Key takeaways</h2><ul><li>NAT lets many private devices share one public address</li><li>Port numbers keep their connections apart</li><li>Replies get back in because the router remembers the outbound connection</li></ul><p><b>Previous:</b> <a href="/static_site/blog/bgp">BGP</a></p><p><b>Next:</b> <a href="/static_site/blog/mpls">MPLS</a></p></div>
+    </article>
+</body>
+
+</html>
