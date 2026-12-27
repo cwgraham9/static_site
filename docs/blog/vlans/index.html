@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> VLANs and Trunking </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>VLANs and Trunking</h1><p><a href="/static_site/">Back to all posts</a></p><p>A VLAN splits one physical switch into several logical ones. Devices in different VLANs cannot reach each other at layer 2, even when they are plugged into the same switch.</p><h2>Why use them</h2><ul><li><b>Smaller broadcast domains,</b> so hosts see less unwanted traffic</li><li><b>Separation</b> between groups such as staff, guests and voice</li><li><b>Flexibility,</b> because a user's network no longer depends on which switch they connect to</li></ul><p>A common design is one IP subnet per VLAN.</p><h2>Access ports and trunk ports</h2><p><img src="/static_site/images/trunk.svg" alt="Two switches joined by a trunk carrying VLAN 10 and VLAN 20"></img></p><ul><li>An <b>access port</b> carries one VLAN and connects to an end device</li><li>A <b>trunk port</b> carries many VLANs and connects to another switch, a router or a hypervisor</li></ul><p>On a trunk, the switch adds a 4-byte <b>802.1Q tag</b> to each frame. The tag holds a 12-bit VLAN ID, so the receiving switch knows where the frame belongs. Usable IDs run from 1 to 4094.</p><h2>Configuration</h2><pre><code>vlan 10
+ name STAFF
+vlan 20
+ name GUEST
+!
+interface GigabitEthernet1/0/1
+ switchport mode access
+ switchport access vlan 10
+!
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20
+</code></pre><h2>The native VLAN</h2><p>Frames in the <b>native VLAN</b> cross an 802.1Q trunk untagged. Both ends must agree on which VLAN that is, or traffic can leak from one VLAN to another. Using an otherwise unused VLAN as the native VLAN is common practice.</p><h2>Routing between VLANs</h2><p>Traffic between VLANs needs a router. You have two usual options:</p><ul><li><b>Router on a stick:</b> one trunk to a router, with a subinterface for each VLAN</li><li><b>Layer 3 switch:</b> a switched virtual interface (SVI) for each VLAN, routed in hardware</li></ul><pre><code>ip routing
+!
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+</code></pre><p>Each SVI becomes the default gateway for its VLAN. Remember that routing between VLANs connects them again, so use access lists or a firewall if guests must stay away from staff.</p><h2>Common mistakes</h2><ul><li>The VLAN is missing from the trunk's allowed list</li><li>The VLAN was never created on one of the switches</li><li>The native VLAN differs between the two ends</li><li><code>switchport trunk allowed vlan 30</code> was used, which <b>replaces</b> the list, instead of <code>switchport trunk allowed vlan add 30</code></li></ul><p>Check with <code>show vlan brief</code> and <code>show interfaces trunk</code>.</p><p><b>Previous:</b> <a href="/static_site/blog/switching">How Switches Work</a></p><p><b>Next:</b> <a href="/static_site/blog/spanning-tree">Spanning Tree</a></p></div>
+    </article>
+</body>
+
+</html>

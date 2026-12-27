@@ -1,46 +1,37 @@
-# Tolkien Fan Club
+# Networking from the Ground Up
 
-![JRR Tolkien sitting](/images/tolkien.png)
+Learn how networks work, one layer at a time. This series starts with what happens when two computers talk, moves through switching and routing, and finishes with the MPLS technology that service providers run.
 
-Here's the deal, **I like Tolkien**.
+New to networking? Start at part 1 and read in order, since each post builds on the one before it. Already comfortable? Jump in wherever you like.
 
-> "I am in fact a Hobbit in all but size."
->
-> -- J.R.R. Tolkien
+![The five layers of a network, from application down to physical](/images/layers.svg)
 
-## Blog posts
+## Part 1: Foundations
 
-- [Why Glorfindel is More Impressive than Legolas](/blog/glorfindel)
-- [Why Tom Bombadil Was a Mistake](/blog/tom)
-- [The Unparalleled Majesty of "The Lord of the Rings"](/blog/majesty)
+- [1. Networking Basics: Layers, Frames and Packets](/blog/network-basics)
+- [2. IP Addressing and Subnetting](/blog/ip-subnetting)
 
-## Reasons I like Tolkien
+## Part 2: Switching
 
-- You can spend years studying the legendarium and still not understand its depths
-- It can be enjoyed by children and adults alike
-- Disney _didn't ruin it_ (okay, but Amazon might have)
-- It created an entirely new genre of fantasy
+- [3. How Switches Work](/blog/switching)
+- [4. VLANs and Trunking](/blog/vlans)
+- [5. Spanning Tree: Stopping Loops](/blog/spanning-tree)
 
-## My favorite characters (in order)
+## Part 3: Routing
 
-1. Gandalf
-2. Bilbo
-3. Sam
-4. Glorfindel
-5. Galadriel
-6. Elrond
-7. Thorin
-8. Sauron
-9. Aragorn
+- [6. Routing Fundamentals](/blog/routing)
+- [7. OSPF: Routing Inside Your Network](/blog/ospf)
+- [8. BGP: Routing Between Networks](/blog/bgp)
 
-Here's what `elflang` looks like (the perfect coding language):
+## Part 4: Service Provider
 
-```
-func main(){
-    fmt.Println("Aiya, Ambar!")
-}
-```
+- [9. MPLS: Forwarding with Labels](/blog/mpls)
+- [10. MPLS Layer 3 VPNs](/blog/mpls-l3vpn)
 
-Want to get in touch? [Contact me here](/contact).
+## Following along
+
+Configuration examples use Cisco IOS syntax. The concepts apply to any vendor, but the commands will differ. You can practice in a simulator or lab tool such as Packet Tracer, GNS3, EVE-NG or Containerlab. Packet Tracer is fine for the early posts, but use one of the others for MPLS.
+
+Questions or corrections? [Get in touch](/contact).
 
 This site was generated with a custom-built [static site generator](https://www.boot.dev/courses/build-static-site-generator-python) from the course on [Boot.dev](https://www.boot.dev).

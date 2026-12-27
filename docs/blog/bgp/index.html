@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> BGP: Routing Between Networks </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>BGP: Routing Between Networks</h1><p><a href="/static_site/">Back to all posts</a></p><p>The internet is made up of tens of thousands of independent networks, and Border Gateway Protocol (BGP) is how they tell each other what they can reach. OSPF looks for the shortest path. BGP is built to follow <b>policy</b>.</p><h2>Autonomous systems</h2><p>An <b>autonomous system</b> (AS) is a network under one administration, identified by an AS number. BGP comes in two forms:</p><ul><li><b>External BGP (eBGP)</b> runs between different autonomous systems</li><li><b>Internal BGP (iBGP)</b> runs between routers in the same one</li></ul><p>BGP peers are configured by hand and communicate over TCP port 179. Each route carries an <b>AS path</b> listing the networks it has crossed. A router that sees its own AS number in the path rejects the route, which prevents loops.</p><h2>Choosing the best path</h2><p>BGP compares attributes in order and stops at the first difference. This is a shortened version of Cisco's list:</p><ol><li>Highest weight (Cisco only, local to the router)</li><li>Highest local preference</li><li>Locally originated routes</li><li>Shortest AS path</li><li>Lowest origin type</li><li>Lowest multi-exit discriminator (MED)</li><li>eBGP over iBGP</li><li>Lowest interior cost to the next hop</li></ol><p>Use <b>local preference</b> to choose how traffic leaves your network. Influencing how it arrives is harder, because other networks make that decision. AS path prepending, MED and more specific prefixes are the usual tools.</p><h2>Configuration</h2><pre><code>router bgp 64500
+ neighbor 203.0.113.1 remote-as 64501
+ neighbor 203.0.113.1 description ISP
+ neighbor 2.2.2.2 remote-as 64500
+ neighbor 2.2.2.2 update-source Loopback0
+ !
+ address-family ipv4
+  network 198.51.100.0 mask 255.255.255.0
+  neighbor 203.0.113.1 activate
+  neighbor 203.0.113.1 prefix-list MY-PREFIXES out
+  neighbor 2.2.2.2 activate
+  neighbor 2.2.2.2 next-hop-self
+!
+ip prefix-list MY-PREFIXES permit 198.51.100.0/24
+</code></pre><p>The <code>network</code> statement advertises a prefix only if that exact prefix is already in the routing table.</p><h2>Two iBGP rules that catch people out</h2><ul><li><b>Routes learned from one iBGP peer are not passed to another.</b> You need a full mesh of iBGP sessions, or route reflectors to avoid one.</li><li><b>The next hop isn't changed by default.</b> Internal routers may not know how to reach your provider's address, and <code>next-hop-self</code> fixes that.</li></ul><h2>Filter everything</h2><p>Always filter what you send and what you accept. Without an outbound filter, a customer with two providers can pass routes from one to the other and accidentally offer itself as a transit network. Mistakes like this have caused real internet outages. Maximum-prefix limits and RPKI origin validation add further protection.</p><h2>Troubleshooting</h2><ul><li><code>show ip bgp summary</code> lists each peer, and a number in the last column means the session is up</li><li><b>Active</b> does not mean working: the router is still trying to connect, so check reachability, addresses and firewalls</li><li><code>show ip bgp 198.51.100.0</code> shows every path for a prefix and which one is best</li></ul><p>BGP can also carry much more than internet routes. That flexibility is what makes MPLS VPNs possible.</p><p><b>Previous:</b> <a href="/static_site/blog/ospf">OSPF</a></p><p><b>Next:</b> <a href="/static_site/blog/mpls">MPLS</a></p></div>
+    </article>
+</body>
+
+</html>

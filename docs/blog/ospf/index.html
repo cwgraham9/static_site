@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> OSPF: Routing Inside Your Network </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>OSPF: Routing Inside Your Network</h1><p><a href="/static_site/">Back to all posts</a></p><p>Open Shortest Path First (OSPF) is one of the most widely used interior routing protocols. It is an open standard, it reacts quickly to failures and it scales well when designed sensibly.</p><h2>Link state in one minute</h2><p>OSPF routers don't simply pass along lists of routes. Within an area, each router describes its own links, and those descriptions are flooded to every other router. The process looks like this:</p><ol><li>Routers discover neighbors by sending Hello packets</li><li>They exchange link-state advertisements (LSAs)</li><li>Every router in the area builds an identical database, which is a map of the area</li><li>Each router runs Dijkstra's shortest path algorithm on that map</li></ol><h2>Cost</h2><p>The metric is <b>cost</b>, which is based on bandwidth. The lowest total cost wins. By default, Cisco divides a reference of 100 Mbps by the link speed, with a minimum of 1. That means 100 Mbps, 1 Gbps and 10 Gbps links all cost 1. Raise the reference bandwidth, and use the same value on every router.</p><h2>Areas</h2><p>Large networks are divided into areas to limit flooding and shrink the database. <b>Area 0</b> is the backbone, and all other areas connect to it. An <b>area border router</b> joins an area to the backbone and can summarize routes between them. Many networks run perfectly well with only area 0.</p><h2>Configuration</h2><pre><code>router ospf 1
+ router-id 1.1.1.1
+ auto-cost reference-bandwidth 100000
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ ip ospf 1 area 0
+!
+interface GigabitEthernet0/0
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+</code></pre><p>Passive interfaces are advertised but don't form neighbor relationships, which is what you want on user-facing networks.</p><h2>Designated routers</h2><p>On a shared Ethernet segment, OSPF elects a <b>designated router</b> (DR) and a backup so that every router doesn't have to synchronize with every other. When only two routers share a link, setting the network type to point-to-point skips the election.</p><h2>When neighbors won't form</h2><p>These must match on both sides:</p><ul><li>Area number and area type</li><li>Hello and dead timers</li><li>Subnet and mask, on Ethernet links</li><li>Authentication settings</li></ul><p>Router IDs must be <b>unique</b>. The state in <code>show ip ospf neighbor</code> is a useful clue:</p><ul><li><b>Init:</b> you hear the neighbor, but it hasn't confirmed hearing you</li><li><b>2-Way:</b> normal between two routers that are neither DR nor backup</li><li><b>ExStart or Exchange:</b> if it stays here, suspect an MTU mismatch</li><li><b>Full:</b> the databases are synchronized</li></ul><p>OSPF will matter again soon: MPLS relies on an interior protocol like this one to provide its paths.</p><p><b>Previous:</b> <a href="/static_site/blog/routing">Routing Fundamentals</a></p><p><b>Next:</b> <a href="/static_site/blog/bgp">BGP</a></p></div>
+    </article>
+</body>
+
+</html>

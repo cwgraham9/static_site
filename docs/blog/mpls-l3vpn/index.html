@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> MPLS Layer 3 VPNs </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>MPLS Layer 3 VPNs</h1><p><a href="/static_site/">Back to all posts</a></p><p>A provider has hundreds of customers sharing one core network. Many of them use the same private addresses, and none of them should see each other's traffic. MPLS layer 3 VPNs solve this by combining almost everything covered in this series.</p><h2>The roles</h2><p><img src="/static_site/images/l3vpn.svg" alt="Customer routers connect to provider edge routers, which are joined by a core of provider routers"></img></p><ul><li><b>CE (customer edge):</b> the customer's router, which needs no knowledge of MPLS</li><li><b>PE (provider edge):</b> connects customers and holds their routes</li><li><b>P (provider):</b> a core router that switches labels and knows nothing about customers</li></ul><h2>Three ideas to keep straight</h2><p><b>VRF.</b> A VRF is a separate routing table on the PE. Each customer connection is placed in one, so two customers can both use <code>10.0.0.0/8</code> without conflict.</p><p><b>Route distinguisher (RD).</b> Before a customer route enters BGP, the PE puts a 64-bit RD in front of it. <code>10.1.0.0/16</code> becomes <code>64500:1:10.1.0.0/16</code>, a unique VPNv4 route. The RD only makes routes <b>unique</b>.</p><p><b>Route target (RT).</b> This is a BGP extended community attached to the route. PEs export routes with an RT and import the RTs they want. The RT controls <b>which VRFs receive the route</b>.</p><h2>Control plane: sharing the routes</h2><ol><li>CE1 advertises its routes to PE1 using BGP, OSPF or static routing</li><li>PE1 stores them in the customer's VRF</li><li>PE1 adds the RD, the RT and a VPN label, then advertises them to PE2 with multiprotocol BGP</li><li>PE2 imports routes with a matching RT into its own VRF</li><li>PE2 advertises them to CE2</li></ol><h2>Data plane: moving the packets</h2><p>When a packet arrives from a customer, the ingress PE pushes <b>two labels</b>:</p><ul><li>The <b>outer transport label</b> takes the packet to the egress PE, and is swapped along the way</li><li>The <b>inner VPN label</b> tells the egress PE which VRF or customer interface to use</li></ul><p>Core routers look only at the outer label. They carry no customer routes, which is what lets the design scale.</p><h2>Configuration on a PE</h2><pre><code>vrf definition CUSTOMER-A
+ rd 64500:1
+ address-family ipv4
+  route-target export 64500:1
+  route-target import 64500:1
+!
+interface GigabitEthernet0/1
+ description Link to CE1
+ vrf forwarding CUSTOMER-A
+ ip address 172.16.1.1 255.255.255.252
+!
+router bgp 64500
+ neighbor 4.4.4.4 remote-as 64500
+ neighbor 4.4.4.4 update-source Loopback0
+ !
+ address-family vpnv4
+  neighbor 4.4.4.4 activate
+  neighbor 4.4.4.4 send-community extended
+ !
+ address-family ipv4 vrf CUSTOMER-A
+  neighbor 172.16.1.2 remote-as 64510
+  neighbor 172.16.1.2 activate
+</code></pre><p>Apply <code>vrf forwarding</code> before the IP address. On IOS, moving an interface into a VRF removes the address it already had.</p><h2>Troubleshooting in order</h2><ol><li>Is the customer route in the local VRF? Use <code>show ip route vrf CUSTOMER-A</code></li><li>Is it in VPNv4 BGP on both PEs? Use <code>show bgp vpnv4 unicast all</code></li><li>Do the export and import route targets match?</li><li>Is there an unbroken LSP between the PE loopbacks? Use <code>show mpls forwarding-table</code></li><li>Does the far CE have a route back?</li></ol><p>If the routes are present but traffic fails, look closely at step 4. BGP can be healthy while the label path is broken.</p><p>Two sites using the <b>same</b> AS number will also reject each other's routes, because of BGP loop prevention. The provider can fix that with <code>as-override</code>.</p><h2>Is it private?</h2><p>An MPLS VPN keeps customers <b>separate</b>, but it doesn't encrypt anything. If the data is sensitive, add encryption such as IPsec on top.</p><h2>Where to go next</h2><p>You have gone from a single frame on a cable to a multi-customer provider network. Good topics to explore from here are segment routing, EVPN with VXLAN, and MPLS traffic engineering.</p><p><b>Previous:</b> <a href="/static_site/blog/mpls">MPLS</a></p><p><a href="/static_site/">Back to all posts</a></p></div>
+    </article>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> Networking Basics: Layers, Frames and Packets </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>Networking Basics: Layers, Frames and Packets</h1><p><a href="/static_site/">Back to all posts</a></p><p>A network moves data between devices. That job is split into layers, and each layer solves one problem and relies on the layer below it. Once you can place a protocol in its layer, the rest of networking gets much easier to reason about.</p><h2>The layers</h2><p>You will hear about the seven-layer OSI model and the TCP/IP model. For everyday work, this five-layer view covers most of what you need:</p><p><img src="/static_site/images/layers.svg" alt="The five layers with example protocols for each"></img></p><p>Engineers still use OSI numbers in conversation. "Layer 2" means switching and MAC addresses, "layer 3" means routing and IP addresses, and "layer 7" means the application.</p><h2>Encapsulation</h2><p>When you load a web page, your computer wraps the data as it passes down the layers:</p><ol><li>The application creates an HTTP request</li><li>TCP adds a header with port numbers, making a <b>segment</b></li><li>IP adds a header with source and destination IP addresses, making a <b>packet</b></li><li>Ethernet adds a header with MAC addresses and a checksum trailer, making a <b>frame</b></li><li>The network card sends the frame as electrical, optical or radio signals</li></ol><p>The receiver unwraps each layer in reverse order.</p><h2>MAC addresses and IP addresses</h2><p>Every frame on an Ethernet network carries both, and they do different jobs.</p><ul><li>A <b>MAC address</b> is 48 bits, such as <code>00:1a:2b:3c:4d:5e</code>, and identifies an interface on the local network</li><li>An <b>IP address</b>, such as <code>192.168.10.20</code>, identifies a host across networks</li></ul><p>As a packet crosses several routers, its source and destination IP addresses normally stay the same (NAT is the common exception). The Ethernet header is replaced at every router, because each hop is a new local delivery.</p><h2>TCP and UDP</h2><ul><li><b>TCP</b> sets up a connection, retransmits lost data and delivers it in order. SSH and traditional HTTPS use it.</li><li><b>UDP</b> sends datagrams with no delivery guarantee and little overhead. DNS queries, voice and QUIC use it.</li></ul><p>Both use port numbers so that one host can run many services: 22 for SSH, 53 for DNS, 443 for HTTPS.</p><h2>The devices</h2><ul><li>A <b>switch</b> forwards frames within a network using MAC addresses</li><li>A <b>router</b> forwards packets between networks using IP addresses</li><li>A <b>firewall</b> permits or denies traffic according to policy</li></ul><h2>Key takeaways</h2><ul><li>Layers divide the work, and each one adds its own header</li><li>MAC addresses deliver locally, while IP addresses deliver end to end</li><li>Switches work at layer 2 and routers work at layer 3</li></ul><p><b>Next:</b> <a href="/static_site/blog/ip-subnetting">IP Addressing and Subnetting</a></p></div>
+    </article>
+</body>
+
+</html>

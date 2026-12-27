@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title> Tolkien Fan Club </title>
+    <title> Networking from the Ground Up </title>
     <link href="/static_site/index.css" rel="stylesheet">
 </head>
 
 <body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
     <article>
-        <div><h1>Tolkien Fan Club</h1><p><img src="/static_site/images/tolkien.png" alt="JRR Tolkien sitting"></img></p><p>Here's the deal, <b>I like Tolkien</b>.</p><blockquote>"I am in fact a Hobbit in all but size."  -- J.R.R. Tolkien</blockquote><h2>Blog posts</h2><ul><li><a href="/static_site/blog/glorfindel">Why Glorfindel is More Impressive than Legolas</a></li><li><a href="/static_site/blog/tom">Why Tom Bombadil Was a Mistake</a></li><li><a href="/static_site/blog/majesty">The Unparalleled Majesty of "The Lord of the Rings"</a></li></ul><h2>Reasons I like Tolkien</h2><ul><li>You can spend years studying the legendarium and still not understand its depths</li><li>It can be enjoyed by children and adults alike</li><li>Disney <i>didn't ruin it</i> (okay, but Amazon might have)</li><li>It created an entirely new genre of fantasy</li></ul><h2>My favorite characters (in order)</h2><ol><li>Gandalf</li><li>Bilbo</li><li>Sam</li><li>Glorfindel</li><li>Galadriel</li><li>Elrond</li><li>Thorin</li><li>Sauron</li><li>Aragorn</li></ol><p>Here's what <code>elflang</code> looks like (the perfect coding language):</p><pre><code>func main(){
-    fmt.Println("Aiya, Ambar!")
-}
-</code></pre><p>Want to get in touch? <a href="/static_site/contact">Contact me here</a>.</p><p>This site was generated with a custom-built <a href="https://www.boot.dev/courses/build-static-site-generator-python">static site generator</a> from the course on <a href="https://www.boot.dev">Boot.dev</a>.</p></div>
+        <div><h1>Networking from the Ground Up</h1><p>Learn how networks work, one layer at a time. This series starts with what happens when two computers talk, moves through switching and routing, and finishes with the MPLS technology that service providers run.</p><p>New to networking? Start at part 1 and read in order, since each post builds on the one before it. Already comfortable? Jump in wherever you like.</p><p><img src="/static_site/images/layers.svg" alt="The five layers of a network, from application down to physical"></img></p><h2>Part 1: Foundations</h2><ul><li><a href="/static_site/blog/network-basics">1. Networking Basics: Layers, Frames and Packets</a></li><li><a href="/static_site/blog/ip-subnetting">2. IP Addressing and Subnetting</a></li></ul><h2>Part 2: Switching</h2><ul><li><a href="/static_site/blog/switching">3. How Switches Work</a></li><li><a href="/static_site/blog/vlans">4. VLANs and Trunking</a></li><li><a href="/static_site/blog/spanning-tree">5. Spanning Tree: Stopping Loops</a></li></ul><h2>Part 3: Routing</h2><ul><li><a href="/static_site/blog/routing">6. Routing Fundamentals</a></li><li><a href="/static_site/blog/ospf">7. OSPF: Routing Inside Your Network</a></li><li><a href="/static_site/blog/bgp">8. BGP: Routing Between Networks</a></li></ul><h2>Part 4: Service Provider</h2><ul><li><a href="/static_site/blog/mpls">9. MPLS: Forwarding with Labels</a></li><li><a href="/static_site/blog/mpls-l3vpn">10. MPLS Layer 3 VPNs</a></li></ul><h2>Following along</h2><p>Configuration examples use Cisco IOS syntax. The concepts apply to any vendor, but the commands will differ. You can practice in a simulator or lab tool such as Packet Tracer, GNS3, EVE-NG or Containerlab. Packet Tracer is fine for the early posts, but use one of the others for MPLS.</p><p>Questions or corrections? <a href="/static_site/contact">Get in touch</a>.</p><p>This site was generated with a custom-built <a href="https://www.boot.dev/courses/build-static-site-generator-python">static site generator</a> from the course on <a href="https://www.boot.dev">Boot.dev</a>.</p></div>
     </article>
 </body>
 

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> MPLS: Forwarding with Labels </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>MPLS: Forwarding with Labels</h1><p><a href="/static_site/">Back to all posts</a></p><p>In ordinary IP routing, every router looks up the destination address of every packet. Multiprotocol Label Switching (MPLS) does that classification once, at the edge. After that, the core forwards on a short label.</p><p>Speed was an early selling point, but modern hardware routes IP at line rate too. MPLS remains popular for what it enables: <b>VPNs, traffic engineering and a core that doesn't need customer routes</b>.</p><h2>The label</h2><p>The MPLS header is 32 bits and sits between the layer 2 and layer 3 headers, which is why MPLS is often called "layer 2.5".</p><pre><code>Label            20 bits   The forwarding value
+Traffic class     3 bits   Quality of service
+Bottom of stack   1 bit    Set on the last label
+TTL               8 bits   Loop protection
+</code></pre><p>Labels can be <b>stacked</b>. The outer label moves the packet across the core, and inner labels can identify a service such as a VPN.</p><h2>Following a packet</h2><p><img src="/static_site/images/mpls-path.svg" alt="A packet gets a label at PE1, a new label at P1, and loses the label at P2 before reaching PE2"></img></p><ol><li><b>Push:</b> the ingress provider edge router (PE1) adds label 100</li><li><b>Swap:</b> provider router P1 replaces label 100 with 200</li><li><b>Pop:</b> provider router P2 removes the label</li><li><b>Deliver:</b> the egress router (PE2) receives a plain IP packet and routes it</li></ol><p>The whole route is a <b>label switched path</b> (LSP). It runs in one direction only, so return traffic uses a separate LSP. Labels are normally significant only to the router that assigned them, which is why the value changes along the way.</p><p>Removing the label one hop early is called <b>penultimate hop popping</b>. It saves the egress router from doing two lookups. PE2 requests it by advertising the special implicit null label, value 3.</p><h2>Where labels come from</h2><ul><li><b>LDP</b> assigns labels to prefixes and follows the paths chosen by your interior protocol</li><li><b>RSVP-TE</b> signals paths that can follow explicit routes and reserve bandwidth</li><li><b>Segment routing</b> distributes label information in OSPF or IS-IS itself, so no separate label protocol is needed</li><li><b>BGP</b> distributes labels for services such as VPNs</li></ul><h2>Configuration with LDP</h2><p>Start with a working interior protocol, such as the OSPF setup from part 7. Then enable MPLS on the core links:</p><pre><code>mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+!
+interface GigabitEthernet0/0
+ description Core link to P1
+ ip address 10.0.12.1 255.255.255.252
+ mpls ip
+</code></pre><h2>Checking your work</h2><pre><code>show mpls interfaces
+show mpls ldp neighbor
+show mpls forwarding-table
+traceroute mpls ipv4 4.4.4.4/32
+</code></pre><h2>Common problems</h2><ul><li><b>LDP neighbors don't come up:</b> each router needs a route to the other's LDP transport address, usually its loopback</li><li><b>Large packets fail but small ones work:</b> each label adds 4 bytes, so raise the MTU on core links</li><li><b>The LSP breaks partway:</b> a core interface is missing <code>mpls ip</code>, so the packet continues without a label</li><li><b>Loopback prefixes don't match:</b> OSPF advertises loopbacks as a /32 by default, so configure them with a /32 mask</li></ul><p><b>Previous:</b> <a href="/static_site/blog/bgp">BGP</a></p><p><b>Next:</b> <a href="/static_site/blog/mpls-l3vpn">MPLS Layer 3 VPNs</a></p></div>
+    </article>
+</body>
+
+</html>

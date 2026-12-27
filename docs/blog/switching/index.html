@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> How Switches Work </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>How Switches Work</h1><p><a href="/static_site/">Back to all posts</a></p><p>A switch connects devices on the same local network. Its core job takes three actions: learn, forward and flood.</p><h2>Learning</h2><p>When a frame arrives, the switch reads the <b>source</b> MAC address and records it in the MAC address table, along with the port and VLAN. Entries that go quiet are removed, after 300 seconds by default on many platforms.</p><h2>Forwarding and flooding</h2><p>The switch then looks up the <b>destination</b> MAC address:</p><ul><li><b>Known address:</b> send the frame out of that one port</li><li><b>Unknown address:</b> flood it out of every other port in the VLAN</li><li><b>Broadcast:</b> always flood it to the VLAN</li><li><b>Same port it arrived on:</b> drop it, since the destination is already on that segment</li></ul><pre><code>Switch# show mac address-table
+Vlan    Mac Address       Type        Ports
+----    --------------    --------    -----
+  10    001a.2b3c.4d5e    DYNAMIC     Gi1/0/1
+  10    001a.2b3c.9f01    DYNAMIC     Gi1/0/2
+</code></pre><h2>ARP: finding the MAC address</h2><p>Hosts usually know the IP address they want, not the MAC address. The Address Resolution Protocol fills the gap for IPv4:</p><ol><li>Host A broadcasts "Who has 192.168.10.20?"</li><li>The switch floods the broadcast to every port in the VLAN</li><li>Host B replies directly to host A with its MAC address</li><li>Host A caches the answer and sends its frame</li></ol><p>If the destination is on another network, the host uses ARP to find its <b>default gateway</b> instead. IPv6 uses Neighbor Discovery for the same purpose.</p><h2>Collision and broadcast domains</h2><ul><li>Each switch port is its own <b>collision domain</b>, and full-duplex links have no collisions at all</li><li>All ports in a VLAN share one <b>broadcast domain</b></li></ul><p>Too many devices in one broadcast domain means every host has to process everyone else's broadcasts. VLANs solve that, and they are the subject of the next post.</p><h2>Basic port setup</h2><pre><code>interface GigabitEthernet1/0/1
+ description Accounting PC
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+</code></pre><h2>When something is wrong</h2><ul><li><code>show interfaces status</code> shows whether the port is up, plus its speed, duplex and VLAN</li><li><code>show mac address-table</code> shows whether the switch has heard from the device</li><li><code>show interfaces</code> shows error counters, where climbing CRC errors often point to a bad cable or optic</li></ul><p><b>Previous:</b> <a href="/static_site/blog/ip-subnetting">IP Addressing and Subnetting</a></p><p><b>Next:</b> <a href="/static_site/blog/vlans">VLANs and Trunking</a></p></div>
+    </article>
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> Spanning Tree: Stopping Loops </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>Spanning Tree: Stopping Loops</h1><p><a href="/static_site/">Back to all posts</a></p><p>Good networks have redundant links. At layer 2, though, redundancy creates loops, and a loop can take down a network in seconds.</p><h2>Why loops are so damaging</h2><p>Ethernet frames have no time-to-live field. A broadcast caught in a loop circulates until something breaks it, and it is copied each time around. The results are:</p><ul><li><b>Broadcast storms</b> that fill links and overload devices</li><li><b>MAC table instability,</b> as the same address appears on different ports</li><li><b>Duplicate frames</b> arriving at hosts</li></ul><p>Spanning Tree Protocol (STP) prevents this by blocking redundant paths and bringing them back when an active path fails.</p><h2>How the tree is built</h2><ol><li>Switches elect a <b>root bridge</b>, the one with the lowest bridge ID (priority first, then MAC address)</li><li>Every other switch picks a <b>root port</b>, its lowest-cost path to the root</li><li>Each segment gets one <b>designated port</b>, the best way from that segment toward the root</li><li>Every remaining port is blocked</li></ol><p>Classic path costs depend on link speed:</p><pre><code>10 Mbps     100
+100 Mbps    19
+1 Gbps      4
+10 Gbps     2
+</code></pre><h2>Choose your own root</h2><p>With default settings, every switch has the same priority of 32768 and the lowest MAC address wins. That could be the oldest switch in a closet. Set the root deliberately, usually on a distribution or core switch:</p><pre><code>! On the primary root
+spanning-tree vlan 10,20 priority 4096
+!
+! On the backup root
+spanning-tree vlan 10,20 priority 8192
+</code></pre><h2>Rapid Spanning Tree</h2><p>Original STP (802.1D) can take 30 to 50 seconds to recover from a failure. <b>Rapid STP</b> (802.1w) uses a handshake between neighbors and usually recovers in a second or less on point-to-point links. Use it, or Multiple Spanning Tree (MST) when you have a large number of VLANs.</p><pre><code>spanning-tree mode rapid-pvst
+</code></pre><h2>Protecting the edge</h2><pre><code>interface GigabitEthernet1/0/1
+ description User port
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+</code></pre><ul><li><b>PortFast</b> lets a port connected to an end device start forwarding immediately</li><li><b>BPDU Guard</b> disables that port if a switch is plugged into it</li></ul><p>Never enable PortFast on an ordinary link to another switch.</p><h2>Beyond blocking</h2><p>A blocked link is unused bandwidth. <b>Link aggregation</b> (LACP) bundles several links so that STP sees them as one, and every member carries traffic. Many modern designs go further and route between switches, which keeps layer 2 domains small.</p><p>Check your topology with <code>show spanning-tree</code> and confirm the root is the switch you intended.</p><p><b>Previous:</b> <a href="/static_site/blog/vlans">VLANs and Trunking</a></p><p><b>Next:</b> <a href="/static_site/blog/routing">Routing Fundamentals</a></p></div>
+    </article>
+</body>
+
+</html>

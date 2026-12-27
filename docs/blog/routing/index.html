@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> Routing Fundamentals </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>Routing Fundamentals</h1><p><a href="/static_site/">Back to all posts</a></p><p>Switches deliver traffic within a network. Routers move it between networks. Each router makes its own decision, one hop at a time, using its routing table.</p><h2>What a router does with a packet</h2><ol><li>Checks that the frame is addressed to it, then removes the Ethernet header</li><li>Looks up the destination IP address in its routing table</li><li>Lowers the time to live (TTL) by one, and drops the packet if it reaches zero</li><li>Finds the MAC address of the next hop</li><li>Builds a new Ethernet header and sends the frame</li></ol><p>The TTL is why a routing loop is less destructive than a switching loop: looped packets eventually expire.</p><h2>Reading the routing table</h2><pre><code>R1# show ip route
+C    10.0.12.0/30 is directly connected, GigabitEthernet0/0
+S    10.20.0.0/16 [1/0] via 10.0.12.2
+O    10.20.5.0/24 [110/20] via 10.0.13.2, GigabitEthernet0/1
+S*   0.0.0.0/0 [1/0] via 203.0.113.1
+</code></pre><p>The letter shows where the route came from: connected, static or OSPF. The brackets show administrative distance and metric.</p><h2>How the best route is chosen</h2><p><b>Between routes in the table, the longest prefix wins.</b> A packet to <code>10.20.5.9</code> matches three of the routes above: the /24, the /16 and the default route. The /24 is the most specific, so the router uses it.</p><p><b>When several sources offer the same prefix,</b> the router first has to decide which one to install:</p><ul><li><b>Administrative distance</b> ranks the sources, and lower is better</li><li><b>Metric</b> breaks ties between routes from the same protocol</li></ul><p>Cisco's default administrative distances:</p><pre><code>Connected       0
+Static          1
+External BGP    20
+EIGRP           90
+OSPF            110
+IS-IS           115
+RIP             120
+Internal BGP    200
+</code></pre><h2>Static routes</h2><pre><code>! Reach a remote network
+ip route 10.20.0.0 255.255.0.0 10.0.12.2
+!
+! Default route
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+!
+! Backup default route with a higher distance
+ip route 0.0.0.0 0.0.0.0 198.51.100.1 250
+</code></pre><p>The last example is a <b>floating static route</b>. It appears in the table only when the primary route goes away.</p><h2>Static or dynamic?</h2><ul><li><b>Static routes</b> are simple and predictable, and work well for small sites and default routes</li><li><b>Dynamic protocols</b> discover networks and route around failures automatically</li></ul><p>Dynamic protocols fall into two groups. <b>Interior</b> protocols such as OSPF and IS-IS run inside one organization. <b>BGP</b> is the exterior protocol that connects organizations.</p><h2>Remember the return path</h2><p>Routing works in each direction separately. If a ping fails, the request may be arriving perfectly well while the far router has no route back. Check the tables at both ends before changing anything.</p><p><b>Previous:</b> <a href="/static_site/blog/spanning-tree">Spanning Tree</a></p><p><b>Next:</b> <a href="/static_site/blog/ospf">OSPF</a></p></div>
+    </article>
+</body>
+
+</html>

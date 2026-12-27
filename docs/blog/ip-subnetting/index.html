@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> IP Addressing and Subnetting </title>
+    <link href="/static_site/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <a class="site-name" href="/static_site/">Networking from the Ground Up</a>
+        <nav>
+            <a href="/static_site/">All posts</a>
+            <a href="/static_site/contact">Contact</a>
+        </nav>
+    </header>
+    <article>
+        <div><h1>IP Addressing and Subnetting</h1><p><a href="/static_site/">Back to all posts</a></p><p>Before a host sends a packet, it asks one question: is the destination on my own network, or do I need a router? The subnet mask provides the answer.</p><h2>Network and host portions</h2><p>An IPv4 address is 32 bits, written as four decimal numbers. The prefix length says how many of those bits identify the network. The rest identify the host.</p><pre><code>Address:    192.168.10.77/26
+Mask:       255.255.255.192
+Network:    26 bits
+Host:        6 bits
+</code></pre><p>Six host bits give 2 to the power of 6, or 64 addresses. The first is the network address and the last is the broadcast address, which leaves 62 for hosts.</p><h2>Finding the subnet</h2><p>The quick method uses the <b>block size</b>. Subtract the interesting octet of the mask from 256:</p><ol><li>The mask is <code>255.255.255.192</code>, so the block size is 256 - 192 = 64</li><li>Subnets start at multiples of 64: 0, 64, 128 and 192</li><li>The host value 77 falls between 64 and 128, so the subnet is <code>192.168.10.64/26</code></li></ol><p>That gives us the full picture:</p><pre><code>Network address:   192.168.10.64
+First host:        192.168.10.65
+Last host:         192.168.10.126
+Broadcast:         192.168.10.127
+</code></pre><h2>Prefixes worth memorizing</h2><pre><code>Prefix   Mask              Addresses   Usable hosts
+/24      255.255.255.0     256         254
+/25      255.255.255.128   128         126
+/26      255.255.255.192   64          62
+/27      255.255.255.224   32          30
+/28      255.255.255.240   16          14
+/29      255.255.255.248   8           6
+/30      255.255.255.252   4           2
+/31      255.255.255.254   2           2 (point-to-point links)
+/32      255.255.255.255   1           1 (single host, loopbacks)
+</code></pre><h2>Private address ranges</h2><p>These ranges can be reused by anyone and are not routed on the public internet:</p><ul><li><code>10.0.0.0/8</code></li><li><code>172.16.0.0/12</code></li><li><code>192.168.0.0/16</code></li></ul><h2>The default gateway</h2><p>If the destination is in the same subnet, the host delivers the frame directly. If not, it sends the frame to its <b>default gateway</b>, the router interface on its own subnet. A wrong mask or gateway often shows up as "I can reach local devices but nothing else".</p><h2>A word on IPv6</h2><p>IPv6 addresses are 128 bits long, written in hexadecimal, such as <code>2001:db8:10::20/64</code>. LAN subnets are normally a /64, so you plan by counting subnets rather than hosts. There is no broadcast, and multicast takes over its jobs.</p><h2>Practice</h2><p>What subnet does <code>10.1.1.200/28</code> belong to? The block size is 256 - 240 = 16, and the multiple of 16 at or below 200 is 192. The subnet is <code>10.1.1.192/28</code>, with usable hosts from .193 to .206.</p><p><b>Previous:</b> <a href="/static_site/blog/network-basics">Networking Basics</a></p><p><b>Next:</b> <a href="/static_site/blog/switching">How Switches Work</a></p></div>
+    </article>
+</body>
+
+</html>

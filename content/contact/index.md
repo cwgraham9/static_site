@@ -1,9 +1,9 @@
-# Contact the Author
+# Contact
 
-[< Back Home](/)
+[Back to all posts](/)
 
-Give me a call anytime to chat about Tolkien!
+Spotted a mistake, stuck on a lab, or want to suggest a topic? Give me a call.
 
 `555-555-5555`
 
-**"Váya márië."**
+If you're asking about a lab problem, have your topology, the relevant configuration and the output of your `show` commands ready.
