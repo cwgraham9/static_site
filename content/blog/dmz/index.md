@@ -25,11 +25,66 @@ Some companies use two firewalls, one on each side of the DMZ. One firewall with
 
 ## What each layer does
 
-**CDN and web application firewall (WAF).** Many sites add this service in front of everything. It absorbs floods of traffic, serves cached files from close to the visitor and filters common web attacks.
+**CDN and web application firewall (WAF).** Many sites add this service in front of everything. The CDN makes the site faster and absorbs floods of traffic, and the WAF filters out web attacks. Both are explained below.
 
 **Firewall.** It allows only the connections you list, and blocks everything else. It also remembers approved connections, so replies are let through automatically.
 
 **Reverse proxy.** Visitors connect to the proxy, never to the web server. It handles HTTPS, can limit how fast one visitor sends requests, and can share the load across several web servers. NGINX, HAProxy, Envoy and Traefik are popular choices.
+
+## What is a CDN?
+
+A **content delivery network** is a large group of servers spread around the world. Each one keeps copies of your images, stylesheets and other files, so visitors get them from somewhere nearby.
+
+![Visitors in three regions each load files from a nearby CDN server, and the CDN contacts your site only when it needs a fresh copy](/images/cdn.svg)
+
+Think of a chain of local shops supplied by one warehouse. Customers go to the shop around the corner, and the shop only calls the warehouse when it runs out.
+
+- **Faster pages,** because the files travel a shorter distance
+- **Less work for your server,** because the CDN answers many requests itself
+- **Protection from floods,** because a large network can absorb denial-of-service traffic that would overwhelm one site
+- **A hidden address,** because DNS points to the CDN instead of to you
+
+Pages that are different for each person, such as a shopping cart, usually aren't stored. The CDN passes those requests on to your site.
+
+**Examples of CDNs:**
+
+- Cloudflare
+- Akamai
+- Amazon CloudFront
+- Fastly
+- Google Cloud CDN
+- Azure Front Door
+- Bunny CDN
+
+## What is a WAF?
+
+A **web application firewall** reads the web request itself. An ordinary firewall mostly looks at addresses and ports, so it sees "port 443, allowed". A WAF looks at what the visitor is actually asking for.
+
+![The WAF lets a normal page request through to the website and blocks a request that contains an attack](/images/waf.svg)
+
+A regular firewall checks the address on an envelope. A WAF opens the envelope and reads the letter. To do that with HTTPS, it has to sit where the traffic is decrypted, such as at the CDN or the proxy.
+
+It looks for things like:
+
+- **SQL injection,** where an attacker hides database commands in a form or web address
+- **Cross-site scripting,** where an attacker tries to plant code that runs in other visitors' browsers
+- **Known exploits** aimed at popular software
+- **Bad bots** and people guessing passwords over and over
+
+A WAF can block a real visitor by mistake, so start in a log-only mode, review what it would have blocked, then turn blocking on. It also doesn't replace fixing the flaws in your website.
+
+**Examples of WAFs:**
+
+- Cloudflare WAF
+- AWS WAF
+- Azure Web Application Firewall
+- Google Cloud Armor
+- Akamai App &amp; API Protector
+- Imperva WAF
+- F5 BIG-IP Advanced WAF
+- ModSecurity or Coraza with the OWASP Core Rule Set, which are free and open source
+
+Many companies sell both as one service, which is why the two are often drawn as a single box. For a small site, that is usually the easiest way to start.
 
 ## Following a request
 
